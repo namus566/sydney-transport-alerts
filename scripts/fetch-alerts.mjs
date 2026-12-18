@@ -10,6 +10,7 @@ const OUT = process.argv[2] || "alerts.json";
 const MODES = ["sydneytrains", "metro", "lightrail", "ferries", "buses"];
 const BASE = "https://api.transport.nsw.gov.au/v2/gtfs/alerts/";
 const PER_MODE_LIMIT = 15;   // the page scrolls, so allow plenty
+const WINDOW_SEC = 10 * 24 * 3600; // only keep alerts active between now and the next 10 days
 
 // ---- Sydney CBD filter -------------------------------------------------------------
 // An alert is kept if its title or description mentions a CBD place. Edit these lists to tune.
@@ -49,7 +50,7 @@ async function fetchMode(mode) {
     const a = e.alert;
     if (!a) continue;
     const periods = a.active_period || a.activePeriod || [];
-    const active = periods.length === 0 || periods.some((p) => (!p.start || +p.start <= now) && (!p.end || +p.end >= now));
+    const active = periods.length === 0 || periods.some((p) => (!p.start || +p.start <= now + WINDOW_SEC) && (!p.end || +p.end >= now));
     if (!active) continue;
     const title = text(a.header_text || a.headerText);
     if (!title || seen.has(title)) continue;
